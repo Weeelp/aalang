@@ -85,7 +85,7 @@ func (p *Processor) logf(format string, a ...any) {
 	if p.InHandler {
 		mode = "irq "
 	}
-	fmt.Fprintf(p.Log, "TICK %6d | PC %4d | [%s] %s\n", p.Tick, p.PC, mode, fmt.Sprintf(format, a...))
+	_, _ = fmt.Fprintf(p.Log, "TICK %6d | PC %4d | [%s] %s\n", p.Tick, p.PC, mode, fmt.Sprintf(format, a...))
 }
 
 func (p *Processor) fault(format string, a ...any) {

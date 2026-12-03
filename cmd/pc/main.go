@@ -70,7 +70,6 @@ func run(cfg *config.Config, src, inputPath string) error {
 	case "-":
 		input, err = io.ReadAll(os.Stdin)
 	case "":
-		// No input file: the device receives only the terminating zero.
 	default:
 		input, err = os.ReadFile(inputPath)
 	}
@@ -86,7 +85,11 @@ func run(cfg *config.Config, src, inputPath string) error {
 	if err != nil {
 		return err
 	}
-	defer journal.Close()
+	defer func() {
+		if closeErr := journal.Close(); closeErr != nil {
+			fmt.Fprintf(os.Stderr, "warning: closing journal: %v\n", closeErr)
+		}
+	}()
 	cpu.Log = journal
 	cpu.Cache.Enabled = !cfg.CacheOff
 

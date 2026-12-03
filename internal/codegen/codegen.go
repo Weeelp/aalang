@@ -355,7 +355,6 @@ func (c *Compiler) genMalloc(v []any, t string) {
 	align := c.reg()
 	c.gen(v[1], size)
 	c.i("lw", t, "zero", c.heapSymbol())
-	// Align every allocated block for word accesses.
 	c.i("addi", end, t, 3)
 	c.loadImm(align, 4)
 	c.emit(isa.Instruction{Opcode: "div", Reg: end, Reg1: end, Reg2: align})
