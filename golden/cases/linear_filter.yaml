@@ -1,0 +1,87 @@
+name: linear_filter
+source: |
+    (setq src "abcdefghijklmnopqrstuvwxyz")
+    (setq n 0)
+    (setq i 1)
+
+    (while (loadb (+ src n))
+      (setq n (+ n 1)))
+
+    (while (< i (- n 1))
+      (out 1 (/ (+ (+ (loadb (+ src (- i 1))) (loadb (+ src i))) (loadb (+ src (+ i 1)))) 3))
+      (setq i (+ i 1)))
+    (print 10)
+input: ""
+output: |
+    bcdefghijklmnopqrstuvwxy
+listing: |
+    .text
+    0000 - 70000008 - j 0x0008
+    0004 - 700000D8 - j 0x00DC
+    0008 - 34402000 - addi sp, zero, 8192
+    000C - 34A00000 - addi t0, zero, 0
+    0010 - 44A0001C - sw t0, 28(zero)
+    0014 - 34A00000 - addi t0, zero, 0
+    0018 - 44A00020 - sw t0, 32(zero)
+    001C - 34A00001 - addi t0, zero, 1
+    0020 - 44A00024 - sw t0, 36(zero)
+    0024 - 3CC0001C - lw t1, 28(zero)
+    0028 - 3CE00020 - lw t2, 32(zero)
+    002C - 10C63800 - add t1, t1, t2
+    0030 - 40C60000 - lb t1, 0(t1)
+    0034 - 6CC00018 - beqz t1, 0x004C
+    0038 - 3CA00020 - lw t0, 32(zero)
+    003C - 34C00001 - addi t1, zero, 1
+    0040 - 10A53000 - add t0, t0, t1
+    0044 - 44A00020 - sw t0, 32(zero)
+    0048 - 701FFFDC - j 0x0024
+    004C - 34A00000 - addi t0, zero, 0
+    0050 - 3CC00024 - lw t1, 36(zero)
+    0054 - 3CE00020 - lw t2, 32(zero)
+    0058 - 37800001 - addi t3, zero, 1
+    005C - 14E7E000 - sub t2, t2, t3
+    0060 - 64C7006C - bge t1, t2, 0x00CC
+    0064 - 3CA0001C - lw t0, 28(zero)
+    0068 - 3CC00024 - lw t1, 36(zero)
+    006C - 34E00001 - addi t2, zero, 1
+    0070 - 14C63800 - sub t1, t1, t2
+    0074 - 10A53000 - add t0, t0, t1
+    0078 - 40A50000 - lb t0, 0(t0)
+    007C - 3CC0001C - lw t1, 28(zero)
+    0080 - 3CE00024 - lw t2, 36(zero)
+    0084 - 10C63800 - add t1, t1, t2
+    0088 - 40C60000 - lb t1, 0(t1)
+    008C - 10A53000 - add t0, t0, t1
+    0090 - 3CC0001C - lw t1, 28(zero)
+    0094 - 3CE00024 - lw t2, 36(zero)
+    0098 - 37800001 - addi t3, zero, 1
+    009C - 10E7E000 - add t2, t2, t3
+    00A0 - 10C63800 - add t1, t1, t2
+    00A4 - 40C60000 - lb t1, 0(t1)
+    00A8 - 10A53000 - add t0, t0, t1
+    00AC - 34C00003 - addi t1, zero, 3
+    00B0 - 1CA53000 - div t0, t0, t1
+    00B4 - 54A00001 - out t0, 1
+    00B8 - 3CA00024 - lw t0, 36(zero)
+    00BC - 34C00001 - addi t1, zero, 1
+    00C0 - 10A53000 - add t0, t0, t1
+    00C4 - 44A00024 - sw t0, 36(zero)
+    00C8 - 701FFF88 - j 0x0050
+    00CC - 34A00000 - addi t0, zero, 0
+    00D0 - 34A0000A - addi t0, zero, 10
+    00D4 - 54A00001 - out t0, 1
+    00D8 - 00000000 - halt
+    00DC - 0C000000 - iret
+    .data
+    0000 - 61 62 63 64 65 66 67 68 69 6A 6B 6C 6D 6E 6F 70
+    0010 - 71 72 73 74 75 76 77 78 79 7A 00 00 00 00 00 00
+    0020 - 00 00 00 00 00 00 00 00
+journal_contains:
+    - FETCH
+    - RETIRE
+ticks: 3422
+instructions: 1027
+overruns: 0
+cache_enabled: true
+cache_hits: 348
+cache_misses: 49

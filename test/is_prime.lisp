@@ -1,7 +1,7 @@
 (setq head 0)
 (setq tail 0)
 (setq eof 0)
-(setq qbuf "q                               ")
+(setq qbuf (malloc 32))
 
 (interrupt
   (storeb (+ qbuf tail) (in 0))
@@ -36,3 +36,4 @@
   (setq n (+ (* n 10) (- c 48)))
   (setq c (getc)))
 (print (+ 48 (prime n)) 10)
+(free qbuf 32)

@@ -17,7 +17,10 @@ type branch struct {
 }
 
 var (
-	binOps = map[string]string{"+": "add", "-": "sub", "*": "mul", "/": "div", "%": "rem"}
+	binOps = map[string]string{
+		"+": "add", "-": "sub", "*": "mul", "/": "div", "%": "rem",
+		"and": "and", "or": "or", "xor": "xor",
+	}
 	memOps = map[string]string{"load": "lw", "loadb": "lb", "store": "sw", "storeb": "sb"}
 
 	falseBranch = map[string]branch{
@@ -54,10 +57,13 @@ func init() {
 			c.need(v, 1, 1)
 			c.genPuts(v[1], t)
 		},
+		"malloc": (*Compiler).genMalloc,
+		"free":   (*Compiler).genFree,
 	}
 	for op := range binOps {
 		forms[op] = (*Compiler).genBinary
 	}
+	forms["not"] = (*Compiler).genNot
 	for op := range memOps {
 		forms[op] = (*Compiler).genMem
 	}
@@ -90,6 +96,7 @@ type Compiler struct {
 	locals    map[string]int
 	frame     int
 	inHandler bool
+	heapPtr   int
 }
 
 func New() *Compiler {
@@ -99,6 +106,7 @@ func New() *Compiler {
 		funcs:   map[string]*function{},
 		busy:    map[string]bool{},
 		pool:    slices.Clone(tempRegs),
+		heapPtr: -1,
 	}
 }
 
@@ -256,6 +264,12 @@ func (c *Compiler) genBinary(v []any, t string) {
 	c.free(tmp)
 }
 
+func (c *Compiler) genNot(v []any, t string) {
+	c.need(v, 1, 1)
+	c.gen(v[1], t)
+	c.emit(isa.Instruction{Opcode: "not", Reg: t, Reg1: t, Reg2: "zero"})
+}
+
 func (c *Compiler) jumpIfFalse(e any) int {
 	r := c.reg()
 	defer c.free(r)
@@ -306,6 +320,79 @@ func (c *Compiler) genSetq(v []any, t string) {
 	c.gen(v[2], t)
 	base, off := c.declare(name)
 	c.i("sw", t, base, off)
+}
+
+func hasForm(e any, name string) bool {
+	v, ok := e.([]any)
+	if !ok {
+		return false
+	}
+	if len(v) > 0 && v[0] == name {
+		return true
+	}
+	for _, child := range v {
+		if hasForm(child, name) {
+			return true
+		}
+	}
+	return false
+}
+
+func (c *Compiler) heapSymbol() int {
+	if c.heapPtr < 0 {
+		c.heapPtr = c.alloc(make([]byte, 4))
+	}
+	return c.heapPtr
+}
+
+func (c *Compiler) genMalloc(v []any, t string) {
+	if c.inHandler {
+		c.fail("malloc cannot be called from an interrupt handler")
+	}
+	c.need(v, 1, 1)
+	size := c.reg()
+	end := c.reg()
+	align := c.reg()
+	c.gen(v[1], size)
+	c.i("lw", t, "zero", c.heapSymbol())
+	// Align every allocated block for word accesses.
+	c.i("addi", end, t, 3)
+	c.loadImm(align, 4)
+	c.emit(isa.Instruction{Opcode: "div", Reg: end, Reg1: end, Reg2: align})
+	c.emit(isa.Instruction{Opcode: "mul", Reg: end, Reg1: end, Reg2: align})
+	negative := c.jump("blt", size, "zero")
+	c.emit(isa.Instruction{Opcode: "add", Reg: end, Reg1: end, Reg2: size})
+	overflow := c.jump("bge", end, "sp")
+	c.i("sw", end, "zero", c.heapPtr)
+	c.free(align)
+	c.free(end)
+	c.free(size)
+	continueAt := c.jump("j", "", "")
+	c.patch(negative)
+	c.patch(overflow)
+	c.emit(isa.Instruction{Opcode: "halt"})
+	c.patch(continueAt)
+}
+
+func (c *Compiler) genFree(v []any, t string) {
+	if c.inHandler {
+		c.fail("free cannot be called from an interrupt handler")
+	}
+	c.need(v, 2, 2)
+	ptr := c.reg()
+	count := c.reg()
+	c.gen(v[1], ptr)
+	c.gen(v[2], count)
+	start := c.here()
+	end := c.jump("bge", "zero", count)
+	c.i("sb", "zero", ptr, 0)
+	c.i("addi", ptr, ptr, 1)
+	c.i("addi", count, count, -1)
+	c.emit(isa.Instruction{Opcode: "j", Addr: start})
+	c.patch(end)
+	c.free(count)
+	c.free(ptr)
+	c.i("addi", t, "zero", 0)
 }
 
 func (c *Compiler) genMem(v []any, t string) {
@@ -489,8 +576,17 @@ func (c *Compiler) Compile(prog []any) (code []isa.Instruction, data []byte, err
 	jirq := c.jump("j", "", "")
 	c.patch(jmain)
 	c.loadImm("sp", isa.DataMemSize)
+	var initHeap int
+	if hasForm(body, "malloc") {
+		heapAddr := c.heapSymbol()
+		initHeap = c.emit(isa.Instruction{Opcode: "addi", Reg: "t0", Reg1: "zero"})
+		c.i("sw", "t0", "zero", heapAddr)
+	}
 	t := c.reg()
 	c.genBody(body, t)
+	if initHeap != 0 {
+		c.code[initHeap].Value = len(c.data)
+	}
 	c.free(t)
 	c.emit(isa.Instruction{Opcode: "halt"})
 

@@ -55,6 +55,7 @@ type Processor struct {
 	wait    int
 	total   int
 	dataEnd int
+	heapEnd int
 }
 
 func NewProcessor(code []isa.Instruction, schedule []InputEvent) *Processor {
@@ -72,6 +73,7 @@ func (p *Processor) LoadData(data []byte) error {
 	}
 	copy(p.DataMemory[:], data)
 	p.dataEnd = len(data)
+	p.heapEnd = len(data)
 	return nil
 }
 
@@ -96,8 +98,8 @@ func (p *Processor) set(r string, v int32) {
 	if r == "" || r == "zero" {
 		return
 	}
-	if r == "sp" && int(v) < p.dataEnd {
-		p.fault("stack overflow: sp=%d is inside the data section (ends at %d)", v, p.dataEnd)
+	if r == "sp" && int(v) < p.heapEnd {
+		p.fault("stack overflow: sp=%d collides with heap ending at %d", v, p.heapEnd)
 		return
 	}
 	p.Registers[r] = v
@@ -208,6 +210,14 @@ func (p *Processor) execute() {
 		} else {
 			p.set(in.Reg, a%b)
 		}
+	case "and":
+		p.set(in.Reg, a&b)
+	case "or":
+		p.set(in.Reg, a|b)
+	case "xor":
+		p.set(in.Reg, a^b)
+	case "not":
+		p.set(in.Reg, ^a)
 	case "addi":
 		p.set(in.Reg, a+imm)
 	case "lui":

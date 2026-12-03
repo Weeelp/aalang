@@ -1,0 +1,103 @@
+name: expressions
+source: |
+    (setq x 13)
+    (puts (if (== x 13) "T" "F"))
+    (print 10)
+    (setq y (if (== (and x 13) 13) 2 3))
+    (print (+ 48 y))
+    (print (+ 48 (setq z (+ y (or 2 1)))))
+    (setq w (while (< z 8) (setq z (+ z 1))))
+    (print (+ 48 w))
+    (print (+ 48 z))
+    (print 10)
+    (print (setq q (xor 64 1)))
+    (print 10)
+input: ""
+output: |
+    T
+    2508
+    A
+listing: |
+    .text
+    0000 - 70000008 - j 0x0008
+    0004 - 70000110 - j 0x0114
+    0008 - 34402000 - addi sp, zero, 8192
+    000C - 34A0000D - addi t0, zero, 13
+    0010 - 44A00000 - sw t0, 0(zero)
+    0014 - 3F800000 - lw t3, 0(zero)
+    0018 - 37A0000D - addi t4, zero, 13
+    001C - 5F9D000C - bne t3, t4, 0x0028
+    0020 - 34C00004 - addi t1, zero, 4
+    0024 - 70000008 - j 0x002C
+    0028 - 34C00008 - addi t1, zero, 8
+    002C - 40E60000 - lb t2, 0(t1)
+    0030 - 6CE00010 - beqz t2, 0x0040
+    0034 - 54E00001 - out t2, 1
+    0038 - 34C60001 - addi t1, t1, 1
+    003C - 701FFFF0 - j 0x002C
+    0040 - 34A00000 - addi t0, zero, 0
+    0044 - 34A0000A - addi t0, zero, 10
+    0048 - 54A00001 - out t0, 1
+    004C - 3CC00000 - lw t1, 0(zero)
+    0050 - 34E0000D - addi t2, zero, 13
+    0054 - 20C63800 - and t1, t1, t2
+    0058 - 34E0000D - addi t2, zero, 13
+    005C - 5CC7000C - bne t1, t2, 0x0068
+    0060 - 34A00002 - addi t0, zero, 2
+    0064 - 70000008 - j 0x006C
+    0068 - 34A00003 - addi t0, zero, 3
+    006C - 44A0000C - sw t0, 12(zero)
+    0070 - 34A00030 - addi t0, zero, 48
+    0074 - 3CC0000C - lw t1, 12(zero)
+    0078 - 10A53000 - add t0, t0, t1
+    007C - 54A00001 - out t0, 1
+    0080 - 34A00030 - addi t0, zero, 48
+    0084 - 3CC0000C - lw t1, 12(zero)
+    0088 - 34E00002 - addi t2, zero, 2
+    008C - 37800001 - addi t3, zero, 1
+    0090 - 24E7E000 - or t2, t2, t3
+    0094 - 10C63800 - add t1, t1, t2
+    0098 - 44C00010 - sw t1, 16(zero)
+    009C - 10A53000 - add t0, t0, t1
+    00A0 - 54A00001 - out t0, 1
+    00A4 - 3CC00010 - lw t1, 16(zero)
+    00A8 - 34E00008 - addi t2, zero, 8
+    00AC - 64C70018 - bge t1, t2, 0x00C4
+    00B0 - 3CA00010 - lw t0, 16(zero)
+    00B4 - 34C00001 - addi t1, zero, 1
+    00B8 - 10A53000 - add t0, t0, t1
+    00BC - 44A00010 - sw t0, 16(zero)
+    00C0 - 701FFFE4 - j 0x00A4
+    00C4 - 34A00000 - addi t0, zero, 0
+    00C8 - 44A00014 - sw t0, 20(zero)
+    00CC - 34A00030 - addi t0, zero, 48
+    00D0 - 3CC00014 - lw t1, 20(zero)
+    00D4 - 10A53000 - add t0, t0, t1
+    00D8 - 54A00001 - out t0, 1
+    00DC - 34A00030 - addi t0, zero, 48
+    00E0 - 3CC00010 - lw t1, 16(zero)
+    00E4 - 10A53000 - add t0, t0, t1
+    00E8 - 54A00001 - out t0, 1
+    00EC - 34A0000A - addi t0, zero, 10
+    00F0 - 54A00001 - out t0, 1
+    00F4 - 34A00040 - addi t0, zero, 64
+    00F8 - 34C00001 - addi t1, zero, 1
+    00FC - 28A53000 - xor t0, t0, t1
+    0100 - 44A00018 - sw t0, 24(zero)
+    0104 - 54A00001 - out t0, 1
+    0108 - 34A0000A - addi t0, zero, 10
+    010C - 54A00001 - out t0, 1
+    0110 - 00000000 - halt
+    0114 - 0C000000 - iret
+    .data
+    0000 - 00 00 00 00 54 00 00 00 46 00 00 00 00 00 00 00
+    0010 - 00 00 00 00 00 00 00 00 00 00 00 00
+journal_contains:
+    - FETCH
+    - RETIRE
+ticks: 314
+instructions: 87
+overruns: 0
+cache_enabled: true
+cache_hits: 10
+cache_misses: 5

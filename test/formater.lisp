@@ -1,7 +1,7 @@
 (setq head 0)
 (setq tail 0)
 (setq eof 0)
-(setq qbuf "q                               ")
+(setq qbuf (malloc 32))
 
 (interrupt
   (storeb (+ qbuf tail) (in 0))
@@ -28,11 +28,11 @@
 (setq x 0)
 (setq sl 0)
 (setq sw 0)
-(setq fmt "f                                       ")
-(setq ints "i                                                                   ")
+(setq fmt (malloc 40))
+(setq ints (malloc 68))
 
 (defun digit-p (c)
-  (if (>= c 48) (<= c 57) 0))
+  (and (>= c 48) (<= c 57)))
 
 (defun spec-end (p)
   (setq j (+ p 1))
@@ -132,3 +132,6 @@
                   (progn (out 1 37) (setq k (+ k 1)))))
             (progn (out 1 x) (setq k (+ k 1))))))
     (print "-1"))
+(free qbuf 32)
+(free fmt 40)
+(free ints 68)

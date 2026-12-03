@@ -2,6 +2,7 @@ package main
 
 import (
 	"fmt"
+	"io"
 	"os"
 	"strings"
 
@@ -65,10 +66,16 @@ func run(cfg *config.Config, src, inputPath string) error {
 	}
 
 	var input []byte
-	if inputPath != "" {
-		if input, err = os.ReadFile(inputPath); err != nil {
-			return err
-		}
+	switch inputPath {
+	case "-":
+		input, err = io.ReadAll(os.Stdin)
+	case "":
+		// No input file: the device receives only the terminating zero.
+	default:
+		input, err = os.ReadFile(inputPath)
+	}
+	if err != nil {
+		return fmt.Errorf("reading input: %w", err)
 	}
 
 	cpu := proc.NewProcessor(code, proc.BuildSchedule(input, cfg.InputFirstTick, cfg.InputPeriod))

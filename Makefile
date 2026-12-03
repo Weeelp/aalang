@@ -1,3 +1,5 @@
+.PHONY: pc tr clean
+
 pc:
 	go run cmd/pc/main.go
 

@@ -1,0 +1,45 @@
+name: irq_overrun
+source: |
+    (setq i 0)
+    (while (< i 500)
+      (setq i (+ i 1)))
+    (print "done\n")
+input: abc
+output: |
+    done
+listing: |
+    .text
+    0000 - 70000008 - j 0x0008
+    0004 - 70000054 - j 0x0058
+    0008 - 34402000 - addi sp, zero, 8192
+    000C - 34A00000 - addi t0, zero, 0
+    0010 - 44A00000 - sw t0, 0(zero)
+    0014 - 3CC00000 - lw t1, 0(zero)
+    0018 - 34E001F4 - addi t2, zero, 500
+    001C - 64C70018 - bge t1, t2, 0x0034
+    0020 - 3CA00000 - lw t0, 0(zero)
+    0024 - 34C00001 - addi t1, zero, 1
+    0028 - 10A53000 - add t0, t0, t1
+    002C - 44A00000 - sw t0, 0(zero)
+    0030 - 701FFFE4 - j 0x0014
+    0034 - 34A00000 - addi t0, zero, 0
+    0038 - 34C00004 - addi t1, zero, 4
+    003C - 40E60000 - lb t2, 0(t1)
+    0040 - 6CE00010 - beqz t2, 0x0050
+    0044 - 54E00001 - out t2, 1
+    0048 - 34C60001 - addi t1, t1, 1
+    004C - 701FFFF0 - j 0x003C
+    0050 - 34A00000 - addi t0, zero, 0
+    0054 - 00000000 - halt
+    0058 - 0C000000 - iret
+    .data
+    0000 - 00 00 00 00 64 6F 6E 65 0A 00
+journal_contains:
+    - FETCH
+    - RETIRE
+ticks: 14120
+instructions: 4038
+overruns: 3
+cache_enabled: true
+cache_hits: 1004
+cache_misses: 3

@@ -1,7 +1,7 @@
 (setq head 0)
 (setq tail 0)
 (setq eof 0)
-(setq qbuf "q                               ")
+(setq qbuf (malloc 32))
 
 (interrupt
   (storeb (+ qbuf tail) (in 0))
@@ -19,7 +19,7 @@
 
 (ei)
 
-(setq arr "a                                                                   ")
+(setq arr (malloc 68))
 (setq n 0)
 (setq x 0)
 (setq i 0)
@@ -66,3 +66,5 @@
   (print-int (load (+ arr (* i 4))))
   (print 10)
   (setq i (+ i 1)))
+(free qbuf 32)
+(free arr 68)

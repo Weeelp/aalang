@@ -1,7 +1,7 @@
 (setq head 0)
 (setq tail 0)
 (setq eof 0)
-(setq qbuf "q                               ")
+(setq qbuf (malloc 32))
 
 (interrupt
   (storeb (+ qbuf tail) (in 0))
@@ -19,7 +19,7 @@
 
 (ei)
 
-(setq buf "b                               ")
+(setq buf (malloc 32))
 (setq n 0)
 (setq c 0)
 
@@ -33,3 +33,5 @@
 (print "Hello, ")
 (puts buf)
 (print "!\n")
+(free qbuf 32)
+(free buf 32)

@@ -1,0 +1,31 @@
+name: hello_world
+source: |
+    (print "Hello, world!\n")
+input: ""
+output: |
+    Hello, world!
+listing: |
+    .text
+    0000 - 70000008 - j 0x0008
+    0004 - 70000028 - j 0x002C
+    0008 - 34402000 - addi sp, zero, 8192
+    000C - 34C00000 - addi t1, zero, 0
+    0010 - 40E60000 - lb t2, 0(t1)
+    0014 - 6CE00010 - beqz t2, 0x0024
+    0018 - 54E00001 - out t2, 1
+    001C - 34C60001 - addi t1, t1, 1
+    0020 - 701FFFF0 - j 0x0010
+    0024 - 34A00000 - addi t0, zero, 0
+    0028 - 00000000 - halt
+    002C - 0C000000 - iret
+    .data
+    0000 - 48 65 6C 6C 6F 2C 20 77 6F 72 6C 64 21 0A 00
+journal_contains:
+    - FETCH
+    - RETIRE
+ticks: 205
+instructions: 77
+overruns: 0
+cache_enabled: true
+cache_hits: 11
+cache_misses: 4

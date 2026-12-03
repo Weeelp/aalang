@@ -1,7 +1,7 @@
 (setq head 0)
 (setq tail 0)
 (setq eof 0)
-(setq qbuf "q                               ")
+(setq qbuf (malloc 32))
 
 (interrupt
   (storeb (+ qbuf tail) (in 0))
@@ -23,3 +23,4 @@
 (while c
   (setq c (getc))
   (if c (out 1 c)))
+(free qbuf 32)

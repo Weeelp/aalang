@@ -1,0 +1,83 @@
+name: irq_nested
+source: |
+    (setq ch 0)
+    (setq cnt 0)
+    (setq done 0)
+    (setq k 0)
+
+    (interrupt
+      (setq ch (in 0))
+      (setq cnt (+ cnt 1))
+      (if (== ch 0) (setq done -1))
+      (setq k 0)
+      (while (< k 40)
+        (setq k (+ k 1))))
+
+    (ei)
+    (while (not done))
+    (print (+ 48 cnt) 10)
+input: ab
+output: |
+    3
+listing: |
+    .text
+    0000 - 70000008 - j 0x0008
+    0004 - 70000060 - j 0x0064
+    0008 - 34402000 - addi sp, zero, 8192
+    000C - 34A00000 - addi t0, zero, 0
+    0010 - 44A00000 - sw t0, 0(zero)
+    0014 - 34A00000 - addi t0, zero, 0
+    0018 - 44A00004 - sw t0, 4(zero)
+    001C - 34A00000 - addi t0, zero, 0
+    0020 - 44A00008 - sw t0, 8(zero)
+    0024 - 34A00000 - addi t0, zero, 0
+    0028 - 44A0000C - sw t0, 12(zero)
+    002C - 04000000 - ei
+    0030 - 34A00000 - addi t0, zero, 0
+    0034 - 3CC00008 - lw t1, 8(zero)
+    0038 - 2CC60000 - not t1, t1, zero
+    003C - 6CC00008 - beqz t1, 0x0044
+    0040 - 701FFFF4 - j 0x0034
+    0044 - 34A00000 - addi t0, zero, 0
+    0048 - 34A00030 - addi t0, zero, 48
+    004C - 3CC00004 - lw t1, 4(zero)
+    0050 - 10A53000 - add t0, t0, t1
+    0054 - 54A00001 - out t0, 1
+    0058 - 34A0000A - addi t0, zero, 10
+    005C - 54A00001 - out t0, 1
+    0060 - 00000000 - halt
+    0064 - 51200000 - in s1, 0
+    0068 - 45200000 - sw s1, 0(zero)
+    006C - 3D200004 - lw s1, 4(zero)
+    0070 - 36400001 - addi s2, zero, 1
+    0074 - 11299000 - add s1, s1, s2
+    0078 - 45200004 - sw s1, 4(zero)
+    007C - 3E400000 - lw s2, 0(zero)
+    0080 - 36600000 - addi s3, zero, 0
+    0084 - 5E530010 - bne s2, s3, 0x0094
+    0088 - 3520FFFF - addi s1, zero, -1
+    008C - 45200008 - sw s1, 8(zero)
+    0090 - 70000004 - j 0x0094
+    0094 - 35200000 - addi s1, zero, 0
+    0098 - 4520000C - sw s1, 12(zero)
+    009C - 3E40000C - lw s2, 12(zero)
+    00A0 - 36600028 - addi s3, zero, 40
+    00A4 - 66530018 - bge s2, s3, 0x00BC
+    00A8 - 3D20000C - lw s1, 12(zero)
+    00AC - 36400001 - addi s2, zero, 1
+    00B0 - 11299000 - add s1, s1, s2
+    00B4 - 4520000C - sw s1, 12(zero)
+    00B8 - 701FFFE4 - j 0x009C
+    00BC - 35200000 - addi s1, zero, 0
+    00C0 - 0C000000 - iret
+    .data
+    0000 - 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+journal_contains:
+    - FETCH
+    - RETIRE
+ticks: 3731
+instructions: 1049
+overruns: 0
+cache_enabled: true
+cache_hits: 250
+cache_misses: 4

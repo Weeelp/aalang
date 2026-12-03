@@ -1,0 +1,55 @@
+name: malloc
+source: |
+    (setq p (malloc 8))
+    (storeb p 65)
+    (out 1 (loadb p))
+    (free p 8)
+input: ""
+output: A
+listing: |
+    .text
+    0000 - 70000008 - j 0x0008
+    0004 - 70000084 - j 0x0088
+    0008 - 34402000 - addi sp, zero, 8192
+    000C - 34A00008 - addi t0, zero, 8
+    0010 - 44A00000 - sw t0, 0(zero)
+    0014 - 34C00008 - addi t1, zero, 8
+    0018 - 3CA00000 - lw t0, 0(zero)
+    001C - 34E50003 - addi t2, t0, 3
+    0020 - 37800004 - addi t3, zero, 4
+    0024 - 1CE7E000 - div t2, t2, t3
+    0028 - 18E7E000 - mul t2, t2, t3
+    002C - 60C00014 - blt t1, zero, 0x0040
+    0030 - 10E73000 - add t2, t2, t1
+    0034 - 64E2000C - bge t2, sp, 0x0040
+    0038 - 44E00000 - sw t2, 0(zero)
+    003C - 70000008 - j 0x0044
+    0040 - 00000000 - halt
+    0044 - 44A00004 - sw t0, 4(zero)
+    0048 - 3CA00004 - lw t0, 4(zero)
+    004C - 34C00041 - addi t1, zero, 65
+    0050 - 48C50000 - sb t1, 0(t0)
+    0054 - 34A60000 - addi t0, t1, 0
+    0058 - 3CA00004 - lw t0, 4(zero)
+    005C - 40A50000 - lb t0, 0(t0)
+    0060 - 54A00001 - out t0, 1
+    0064 - 3CC00004 - lw t1, 4(zero)
+    0068 - 34E00008 - addi t2, zero, 8
+    006C - 64070014 - bge zero, t2, 0x0080
+    0070 - 48060000 - sb zero, 0(t1)
+    0074 - 34C60001 - addi t1, t1, 1
+    0078 - 34E7FFFF - addi t2, t2, -1
+    007C - 701FFFF0 - j 0x006C
+    0080 - 34A00000 - addi t0, zero, 0
+    0084 - 00000000 - halt
+    0088 - 0C000000 - iret
+    .data
+    0000 - 00 00 00 00 00 00 00 00
+journal_contains:
+    - FETCH
+ticks: 288
+instructions: 68
+overruns: 0
+cache_enabled: true
+cache_hits: 2
+cache_misses: 3

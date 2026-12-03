@@ -25,10 +25,13 @@ var opList = []struct {
 }{
 	{"halt", fmtN}, {"ei", fmtN}, {"di", fmtN}, {"iret", fmtN},
 	{"add", fmtR}, {"sub", fmtR}, {"mul", fmtR}, {"div", fmtR},
-	{"rem", fmtR}, {"addi", fmtI}, {"lui", fmtI}, {"lw", fmtI},
-	{"lb", fmtI}, {"sw", fmtI}, {"sb", fmtI}, {"jalr", fmtI},
-	{"in", fmtI}, {"out", fmtI}, {"beq", fmtB}, {"bne", fmtB},
-	{"blt", fmtB}, {"bge", fmtB}, {"bltu", fmtB}, {"beqz", fmtB},
+	{"and", fmtR}, {"or", fmtR}, {"xor", fmtR}, {"not", fmtR},
+	{"rem", fmtR},
+	{"addi", fmtI}, {"lui", fmtI}, {"lw", fmtI}, {"lb", fmtI},
+	{"sw", fmtI}, {"sb", fmtI}, {"jalr", fmtI}, {"in", fmtI},
+	{"out", fmtI},
+	{"beq", fmtB}, {"bne", fmtB}, {"blt", fmtB}, {"bge", fmtB},
+	{"bltu", fmtB}, {"beqz", fmtB},
 	{"j", fmtJ}, {"jal", fmtJ},
 }
 

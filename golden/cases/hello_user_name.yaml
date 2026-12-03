@@ -1,0 +1,225 @@
+name: hello_user_name
+source: |
+    (setq head 0)
+    (setq tail 0)
+    (setq eof 0)
+    (setq qbuf (malloc 32))
+
+    (interrupt
+      (storeb (+ qbuf tail) (in 0))
+      (setq tail (% (+ tail 1) 32)))
+
+    (defun getc ()
+      (if eof
+          0
+          (progn
+            (while (== head tail))
+            (setq ch (loadb (+ qbuf head)))
+            (setq head (% (+ head 1) 32))
+            (if (== ch 0) (setq eof 1))
+            ch)))
+
+    (ei)
+
+    (setq buf (malloc 32))
+    (setq n 0)
+    (setq c 0)
+
+    (print "What is your name?\n")
+    (setq c (getc))
+    (while (> c 10)
+      (if (< n 31)
+          (progn (storeb (+ buf n) c) (setq n (+ n 1))))
+      (setq c (getc)))
+    (storeb (+ buf n) 0)
+    (print "Hello, ")
+    (puts buf)
+    (print "!\n")
+    (free qbuf 32)
+    (free buf 32)
+input: |
+    Alice
+output: |
+    What is your name?
+    Hello, Alice!
+listing: |
+    .text
+    0000 - 70000008 - j 0x0008
+    0004 - 7000025C - j 0x0260
+    0008 - 34402000 - addi sp, zero, 8192
+    000C - 34A0003F - addi t0, zero, 63
+    0010 - 44A00000 - sw t0, 0(zero)
+    0014 - 34A00000 - addi t0, zero, 0
+    0018 - 44A00004 - sw t0, 4(zero)
+    001C - 34A00000 - addi t0, zero, 0
+    0020 - 44A00008 - sw t0, 8(zero)
+    0024 - 34A00000 - addi t0, zero, 0
+    0028 - 44A0000C - sw t0, 12(zero)
+    002C - 34C00020 - addi t1, zero, 32
+    0030 - 3CA00000 - lw t0, 0(zero)
+    0034 - 34E50003 - addi t2, t0, 3
+    0038 - 37800004 - addi t3, zero, 4
+    003C - 1CE7E000 - div t2, t2, t3
+    0040 - 18E7E000 - mul t2, t2, t3
+    0044 - 60C00014 - blt t1, zero, 0x0058
+    0048 - 10E73000 - add t2, t2, t1
+    004C - 64E2000C - bge t2, sp, 0x0058
+    0050 - 44E00000 - sw t2, 0(zero)
+    0054 - 70000008 - j 0x005C
+    0058 - 00000000 - halt
+    005C - 44A00010 - sw t0, 16(zero)
+    0060 - 04000000 - ei
+    0064 - 34A00000 - addi t0, zero, 0
+    0068 - 34C00020 - addi t1, zero, 32
+    006C - 3CA00000 - lw t0, 0(zero)
+    0070 - 34E50003 - addi t2, t0, 3
+    0074 - 37800004 - addi t3, zero, 4
+    0078 - 1CE7E000 - div t2, t2, t3
+    007C - 18E7E000 - mul t2, t2, t3
+    0080 - 60C00014 - blt t1, zero, 0x0094
+    0084 - 10E73000 - add t2, t2, t1
+    0088 - 64E2000C - bge t2, sp, 0x0094
+    008C - 44E00000 - sw t2, 0(zero)
+    0090 - 70000008 - j 0x0098
+    0094 - 00000000 - halt
+    0098 - 44A00014 - sw t0, 20(zero)
+    009C - 34A00000 - addi t0, zero, 0
+    00A0 - 44A00018 - sw t0, 24(zero)
+    00A4 - 34A00000 - addi t0, zero, 0
+    00A8 - 44A0001C - sw t0, 28(zero)
+    00AC - 34C00020 - addi t1, zero, 32
+    00B0 - 40E60000 - lb t2, 0(t1)
+    00B4 - 6CE00010 - beqz t2, 0x00C4
+    00B8 - 54E00001 - out t2, 1
+    00BC - 34C60001 - addi t1, t1, 1
+    00C0 - 701FFFF0 - j 0x00B0
+    00C4 - 34A00000 - addi t0, zero, 0
+    00C8 - 74200114 - jal ra, 0x01DC
+    00CC - 34AA0000 - addi t0, a0, 0
+    00D0 - 44A0001C - sw t0, 28(zero)
+    00D4 - 3CC0001C - lw t1, 28(zero)
+    00D8 - 34E0000A - addi t2, zero, 10
+    00DC - 64E6004C - bge t2, t1, 0x0128
+    00E0 - 3CC00018 - lw t1, 24(zero)
+    00E4 - 34E0001F - addi t2, zero, 31
+    00E8 - 64C70030 - bge t1, t2, 0x0118
+    00EC - 3CA00014 - lw t0, 20(zero)
+    00F0 - 3CC00018 - lw t1, 24(zero)
+    00F4 - 10A53000 - add t0, t0, t1
+    00F8 - 3CC0001C - lw t1, 28(zero)
+    00FC - 48C50000 - sb t1, 0(t0)
+    0100 - 34A60000 - addi t0, t1, 0
+    0104 - 3CA00018 - lw t0, 24(zero)
+    0108 - 34C00001 - addi t1, zero, 1
+    010C - 10A53000 - add t0, t0, t1
+    0110 - 44A00018 - sw t0, 24(zero)
+    0114 - 70000004 - j 0x0118
+    0118 - 742000C4 - jal ra, 0x01DC
+    011C - 34AA0000 - addi t0, a0, 0
+    0120 - 44A0001C - sw t0, 28(zero)
+    0124 - 701FFFB0 - j 0x00D4
+    0128 - 34A00000 - addi t0, zero, 0
+    012C - 3CA00014 - lw t0, 20(zero)
+    0130 - 3CC00018 - lw t1, 24(zero)
+    0134 - 10A53000 - add t0, t0, t1
+    0138 - 34C00000 - addi t1, zero, 0
+    013C - 48C50000 - sb t1, 0(t0)
+    0140 - 34A60000 - addi t0, t1, 0
+    0144 - 34C00034 - addi t1, zero, 52
+    0148 - 40E60000 - lb t2, 0(t1)
+    014C - 6CE00010 - beqz t2, 0x015C
+    0150 - 54E00001 - out t2, 1
+    0154 - 34C60001 - addi t1, t1, 1
+    0158 - 701FFFF0 - j 0x0148
+    015C - 34A00000 - addi t0, zero, 0
+    0160 - 3CC00014 - lw t1, 20(zero)
+    0164 - 40E60000 - lb t2, 0(t1)
+    0168 - 6CE00010 - beqz t2, 0x0178
+    016C - 54E00001 - out t2, 1
+    0170 - 34C60001 - addi t1, t1, 1
+    0174 - 701FFFF0 - j 0x0164
+    0178 - 34A00000 - addi t0, zero, 0
+    017C - 34C0003C - addi t1, zero, 60
+    0180 - 40E60000 - lb t2, 0(t1)
+    0184 - 6CE00010 - beqz t2, 0x0194
+    0188 - 54E00001 - out t2, 1
+    018C - 34C60001 - addi t1, t1, 1
+    0190 - 701FFFF0 - j 0x0180
+    0194 - 34A00000 - addi t0, zero, 0
+    0198 - 3CC00010 - lw t1, 16(zero)
+    019C - 34E00020 - addi t2, zero, 32
+    01A0 - 64070014 - bge zero, t2, 0x01B4
+    01A4 - 48060000 - sb zero, 0(t1)
+    01A8 - 34C60001 - addi t1, t1, 1
+    01AC - 34E7FFFF - addi t2, t2, -1
+    01B0 - 701FFFF0 - j 0x01A0
+    01B4 - 34A00000 - addi t0, zero, 0
+    01B8 - 3CC00014 - lw t1, 20(zero)
+    01BC - 34E00020 - addi t2, zero, 32
+    01C0 - 64070014 - bge zero, t2, 0x01D4
+    01C4 - 48060000 - sb zero, 0(t1)
+    01C8 - 34C60001 - addi t1, t1, 1
+    01CC - 34E7FFFF - addi t2, t2, -1
+    01D0 - 701FFFF0 - j 0x01C0
+    01D4 - 34A00000 - addi t0, zero, 0
+    01D8 - 00000000 - halt
+    01DC - 3442FFF8 - addi sp, sp, -8
+    01E0 - 44220000 - sw ra, 0(sp)
+    01E4 - 3CC0000C - lw t1, 12(zero)
+    01E8 - 6CC0000C - beqz t1, 0x01F4
+    01EC - 34A00000 - addi t0, zero, 0
+    01F0 - 70000060 - j 0x0250
+    01F4 - 3CC00004 - lw t1, 4(zero)
+    01F8 - 3CE00008 - lw t2, 8(zero)
+    01FC - 5CC70008 - bne t1, t2, 0x0204
+    0200 - 701FFFF4 - j 0x01F4
+    0204 - 34A00000 - addi t0, zero, 0
+    0208 - 3CA00010 - lw t0, 16(zero)
+    020C - 3CC00004 - lw t1, 4(zero)
+    0210 - 10A53000 - add t0, t0, t1
+    0214 - 40A50000 - lb t0, 0(t0)
+    0218 - 44A20004 - sw t0, 4(sp)
+    021C - 3CA00004 - lw t0, 4(zero)
+    0220 - 34C00001 - addi t1, zero, 1
+    0224 - 10A53000 - add t0, t0, t1
+    0228 - 34C00020 - addi t1, zero, 32
+    022C - 30A53000 - rem t0, t0, t1
+    0230 - 44A00004 - sw t0, 4(zero)
+    0234 - 3CC20004 - lw t1, 4(sp)
+    0238 - 34E00000 - addi t2, zero, 0
+    023C - 5CC70010 - bne t1, t2, 0x024C
+    0240 - 34A00001 - addi t0, zero, 1
+    0244 - 44A0000C - sw t0, 12(zero)
+    0248 - 70000004 - j 0x024C
+    024C - 3CA20004 - lw t0, 4(sp)
+    0250 - 35450000 - addi a0, t0, 0
+    0254 - 3C220000 - lw ra, 0(sp)
+    0258 - 34420008 - addi sp, sp, 8
+    025C - 4C010000 - jalr zero, ra, 0
+    0260 - 3D200010 - lw s1, 16(zero)
+    0264 - 3E400008 - lw s2, 8(zero)
+    0268 - 11299000 - add s1, s1, s2
+    026C - 52400000 - in s2, 0
+    0270 - 4A490000 - sb s2, 0(s1)
+    0274 - 35320000 - addi s1, s2, 0
+    0278 - 3D200008 - lw s1, 8(zero)
+    027C - 36400001 - addi s2, zero, 1
+    0280 - 11299000 - add s1, s1, s2
+    0284 - 36400020 - addi s2, zero, 32
+    0288 - 31299000 - rem s1, s1, s2
+    028C - 45200008 - sw s1, 8(zero)
+    0290 - 0C000000 - iret
+    .data
+    0000 - 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+    0010 - 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+    0020 - 57 68 61 74 20 69 73 20 79 6F 75 72 20 6E 61 6D
+    0030 - 65 3F 0A 00 48 65 6C 6C 6F 2C 20 00 21 0A 00
+journal_contains:
+    - FETCH
+    - RETIRE
+ticks: 6922
+instructions: 2228
+overruns: 0
+cache_enabled: true
+cache_hits: 759
+cache_misses: 47
