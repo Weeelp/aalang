@@ -90,7 +90,7 @@ listing: |
     00A8 - 7420006C - jal ra, 0x0114
     00AC - 34AA0000 - addi t0, a0, 0
     00B0 - 44A00018 - sw t0, 24(zero)
-    00B4 - 701FFFC8 - j 0x007C
+    00B4 - 7000FFC8 - j 0x007C
     00B8 - 34A00000 - addi t0, zero, 0
     00BC - 34A00030 - addi t0, zero, 48
     00C0 - 3CE00014 - lw t2, 20(zero)
@@ -111,7 +111,7 @@ listing: |
     00FC - 48060000 - sb zero, 0(t1)
     0100 - 34C60001 - addi t1, t1, 1
     0104 - 34E7FFFF - addi t2, t2, -1
-    0108 - 701FFFF0 - j 0x00F8
+    0108 - 7000FFF0 - j 0x00F8
     010C - 34A00000 - addi t0, zero, 0
     0110 - 00000000 - halt
     0114 - 3442FFF8 - addi sp, sp, -8
@@ -123,7 +123,7 @@ listing: |
     012C - 3CC00004 - lw t1, 4(zero)
     0130 - 3CE00008 - lw t2, 8(zero)
     0134 - 5CC70008 - bne t1, t2, 0x013C
-    0138 - 701FFFF4 - j 0x012C
+    0138 - 7000FFF4 - j 0x012C
     013C - 34A00000 - addi t0, zero, 0
     0140 - 3CA00010 - lw t0, 16(zero)
     0144 - 3CC00004 - lw t1, 4(zero)
@@ -176,7 +176,7 @@ listing: |
     0200 - 34C00001 - addi t1, zero, 1
     0204 - 10A53000 - add t0, t0, t1
     0208 - 44A20008 - sw t0, 8(sp)
-    020C - 701FFFBC - j 0x01C8
+    020C - 7000FFBC - j 0x01C8
     0210 - 34A00000 - addi t0, zero, 0
     0214 - 3CA2000C - lw t0, 12(sp)
     0218 - 35450000 - addi a0, t0, 0

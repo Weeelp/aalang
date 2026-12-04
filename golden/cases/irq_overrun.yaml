@@ -21,14 +21,14 @@ listing: |
     0024 - 34C00001 - addi t1, zero, 1
     0028 - 10A53000 - add t0, t0, t1
     002C - 44A00000 - sw t0, 0(zero)
-    0030 - 701FFFE4 - j 0x0014
+    0030 - 7000FFE4 - j 0x0014
     0034 - 34A00000 - addi t0, zero, 0
     0038 - 34C00004 - addi t1, zero, 4
     003C - 40E60000 - lb t2, 0(t1)
     0040 - 6CE00010 - beqz t2, 0x0050
     0044 - 54E00001 - out t2, 1
     0048 - 34C60001 - addi t1, t1, 1
-    004C - 701FFFF0 - j 0x003C
+    004C - 7000FFF0 - j 0x003C
     0050 - 34A00000 - addi t0, zero, 0
     0054 - 00000000 - halt
     0058 - 0C000000 - iret

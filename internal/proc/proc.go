@@ -301,7 +301,7 @@ func (p *Processor) startMem(in isa.Instruction, base int32) {
 
 func (p *Processor) memWait() {
 	p.wait--
-	p.logf("WAIT   mem %d/%d", p.total-p.wait, p.total)
+	p.logf("WAIT             mem %d/%d", p.total-p.wait, p.total)
 	if p.wait == 0 {
 		p.finishMem()
 	}

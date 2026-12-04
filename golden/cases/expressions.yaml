@@ -34,7 +34,7 @@ listing: |
     0030 - 6CE00010 - beqz t2, 0x0040
     0034 - 54E00001 - out t2, 1
     0038 - 34C60001 - addi t1, t1, 1
-    003C - 701FFFF0 - j 0x002C
+    003C - 7000FFF0 - j 0x002C
     0040 - 34A00000 - addi t0, zero, 0
     0044 - 34A0000A - addi t0, zero, 10
     0048 - 54A00001 - out t0, 1
@@ -67,7 +67,7 @@ listing: |
     00B4 - 34C00001 - addi t1, zero, 1
     00B8 - 10A53000 - add t0, t0, t1
     00BC - 44A00010 - sw t0, 16(zero)
-    00C0 - 701FFFE4 - j 0x00A4
+    00C0 - 7000FFE4 - j 0x00A4
     00C4 - 34A00000 - addi t0, zero, 0
     00C8 - 44A00014 - sw t0, 20(zero)
     00CC - 34A00030 - addi t0, zero, 48

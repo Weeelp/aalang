@@ -39,7 +39,7 @@ listing: |
     0070 - 48060000 - sb zero, 0(t1)
     0074 - 34C60001 - addi t1, t1, 1
     0078 - 34E7FFFF - addi t2, t2, -1
-    007C - 701FFFF0 - j 0x006C
+    007C - 7000FFF0 - j 0x006C
     0080 - 34A00000 - addi t0, zero, 0
     0084 - 00000000 - halt
     0088 - 0C000000 - iret

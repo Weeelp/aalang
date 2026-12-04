@@ -91,7 +91,7 @@ func TestGolden(t *testing.T) {
 			if got.hits != want.CacheHits || got.misses != want.CacheMisses {
 				t.Errorf("cache counters mismatch: want hits=%d misses=%d, got hits=%d misses=%d", want.CacheHits, want.CacheMisses, got.hits, got.misses)
 			}
-			if want.Name == "linear_filter" {
+			if want.Name == "cache_benchmark" {
 				for _, fragment := range []string{"HIT", "MISS", "CACHE  fill line", "WAIT   mem"} {
 					if !strings.Contains(got.journal, fragment) {
 						t.Errorf("cache journal does not contain %q", fragment)

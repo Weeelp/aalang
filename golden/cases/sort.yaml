@@ -159,7 +159,7 @@ listing: |
     0124 - 742001F4 - jal ra, 0x0318
     0128 - 34AA0000 - addi t0, a0, 0
     012C - 44A0001C - sw t0, 28(zero)
-    0130 - 701FFFA8 - j 0x00D8
+    0130 - 7000FFA8 - j 0x00D8
     0134 - 34A00000 - addi t0, zero, 0
     0138 - 34A00000 - addi t0, zero, 0
     013C - 44A00020 - sw t0, 32(zero)
@@ -217,13 +217,13 @@ listing: |
     020C - 34C00001 - addi t1, zero, 1
     0210 - 10A53000 - add t0, t0, t1
     0214 - 44A00024 - sw t0, 36(zero)
-    0218 - 701FFF3C - j 0x0154
+    0218 - 7000FF3C - j 0x0154
     021C - 34A00000 - addi t0, zero, 0
     0220 - 3CA00020 - lw t0, 32(zero)
     0224 - 34C00001 - addi t1, zero, 1
     0228 - 10A53000 - add t0, t0, t1
     022C - 44A00020 - sw t0, 32(zero)
-    0230 - 701FFF10 - j 0x0140
+    0230 - 7000FF10 - j 0x0140
     0234 - 34A00000 - addi t0, zero, 0
     0238 - 34A00000 - addi t0, zero, 0
     023C - 44A00020 - sw t0, 32(zero)
@@ -245,7 +245,7 @@ listing: |
     027C - 34C00001 - addi t1, zero, 1
     0280 - 10A53000 - add t0, t0, t1
     0284 - 44A00020 - sw t0, 32(zero)
-    0288 - 701FFFB8 - j 0x0240
+    0288 - 7000FFB8 - j 0x0240
     028C - 34A00000 - addi t0, zero, 0
     0290 - 00000000 - halt
     0294 - 3442FFF8 - addi sp, sp, -8
@@ -257,7 +257,7 @@ listing: |
     02AC - 3CC00004 - lw t1, 4(zero)
     02B0 - 3CE00008 - lw t2, 8(zero)
     02B4 - 5CC70008 - bne t1, t2, 0x02BC
-    02B8 - 701FFFF4 - j 0x02AC
+    02B8 - 7000FFF4 - j 0x02AC
     02BC - 34A00000 - addi t0, zero, 0
     02C0 - 3CA00010 - lw t0, 16(zero)
     02C4 - 3CC00004 - lw t1, 4(zero)
@@ -285,7 +285,7 @@ listing: |
     031C - 44220000 - sw ra, 0(sp)
     0320 - 34A00000 - addi t0, zero, 0
     0324 - 44A20004 - sw t0, 4(sp)
-    0328 - 743FFF6C - jal ra, 0x0294
+    0328 - 7420FF6C - jal ra, 0x0294
     032C - 34AA0000 - addi t0, a0, 0
     0330 - 44A20008 - sw t0, 8(sp)
     0334 - 3CC20008 - lw t1, 8(sp)
@@ -299,10 +299,10 @@ listing: |
     0354 - 14C63800 - sub t1, t1, t2
     0358 - 10A53000 - add t0, t0, t1
     035C - 44A20004 - sw t0, 4(sp)
-    0360 - 743FFF34 - jal ra, 0x0294
+    0360 - 7420FF34 - jal ra, 0x0294
     0364 - 34AA0000 - addi t0, a0, 0
     0368 - 44A20008 - sw t0, 8(sp)
-    036C - 701FFFC8 - j 0x0334
+    036C - 7000FFC8 - j 0x0334
     0370 - 34A00000 - addi t0, zero, 0
     0374 - 3CA20004 - lw t0, 4(sp)
     0378 - 35450000 - addi a0, t0, 0
@@ -321,7 +321,7 @@ listing: |
     03AC - 3CE20004 - lw t2, 4(sp)
     03B0 - 14C63800 - sub t1, t1, t2
     03B4 - 35460000 - addi a0, t1, 0
-    03B8 - 743FFFD0 - jal ra, 0x0388
+    03B8 - 7420FFD0 - jal ra, 0x0388
     03BC - 34AA0000 - addi t0, a0, 0
     03C0 - 70000044 - j 0x0404
     03C4 - 3CC20004 - lw t1, 4(sp)
@@ -331,7 +331,7 @@ listing: |
     03D4 - 34E0000A - addi t2, zero, 10
     03D8 - 1CC63800 - div t1, t1, t2
     03DC - 35460000 - addi a0, t1, 0
-    03E0 - 743FFFA8 - jal ra, 0x0388
+    03E0 - 7420FFA8 - jal ra, 0x0388
     03E4 - 34AA0000 - addi t0, a0, 0
     03E8 - 70000004 - j 0x03EC
     03EC - 34A00030 - addi t0, zero, 48

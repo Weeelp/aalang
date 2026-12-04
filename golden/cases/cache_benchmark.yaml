@@ -1,0 +1,120 @@
+name: cache_benchmark
+source: |
+    (setq data "abcdefghijklmnopqrstuvwxyz")
+    (setq n 0)
+    (setq ready 0)
+    (setq row 0)
+    (setq sum 0)
+
+    (interrupt
+      (setq ch (in 0))
+      (if (== ready 0)
+          (if (== ch 0)
+              (setq ready 1)
+              (setq n (+ (* n 10) (- ch 48))))))
+
+    (ei)
+    (while (== ready 0))
+
+    (while (< row n)
+      (setq i 0)
+      (while (< i 26)
+        (setq sum (+ sum (loadb (+ data i))))
+        (setq i (+ i 1)))
+      (setq row (+ row 1)))
+
+    (out 1 (% sum 256))
+    (print 10)
+input: "5"
+output: !!binary mwo=
+listing: |
+    .text
+    0000 - 70000008 - j 0x0008
+    0004 - 700000D4 - j 0x00D8
+    0008 - 34402000 - addi sp, zero, 8192
+    000C - 34A00000 - addi t0, zero, 0
+    0010 - 44A0001C - sw t0, 28(zero)
+    0014 - 34A00000 - addi t0, zero, 0
+    0018 - 44A00020 - sw t0, 32(zero)
+    001C - 34A00000 - addi t0, zero, 0
+    0020 - 44A00024 - sw t0, 36(zero)
+    0024 - 34A00000 - addi t0, zero, 0
+    0028 - 44A00028 - sw t0, 40(zero)
+    002C - 34A00000 - addi t0, zero, 0
+    0030 - 44A0002C - sw t0, 44(zero)
+    0034 - 04000000 - ei
+    0038 - 34A00000 - addi t0, zero, 0
+    003C - 3CC00024 - lw t1, 36(zero)
+    0040 - 34E00000 - addi t2, zero, 0
+    0044 - 5CC70008 - bne t1, t2, 0x004C
+    0048 - 7000FFF4 - j 0x003C
+    004C - 34A00000 - addi t0, zero, 0
+    0050 - 3CC00028 - lw t1, 40(zero)
+    0054 - 3CE00020 - lw t2, 32(zero)
+    0058 - 64C70060 - bge t1, t2, 0x00B8
+    005C - 34A00000 - addi t0, zero, 0
+    0060 - 44A00030 - sw t0, 48(zero)
+    0064 - 3CC00030 - lw t1, 48(zero)
+    0068 - 34E0001A - addi t2, zero, 26
+    006C - 64C70034 - bge t1, t2, 0x00A0
+    0070 - 3CA0002C - lw t0, 44(zero)
+    0074 - 3CC0001C - lw t1, 28(zero)
+    0078 - 3CE00030 - lw t2, 48(zero)
+    007C - 10C63800 - add t1, t1, t2
+    0080 - 40C60000 - lb t1, 0(t1)
+    0084 - 10A53000 - add t0, t0, t1
+    0088 - 44A0002C - sw t0, 44(zero)
+    008C - 3CA00030 - lw t0, 48(zero)
+    0090 - 34C00001 - addi t1, zero, 1
+    0094 - 10A53000 - add t0, t0, t1
+    0098 - 44A00030 - sw t0, 48(zero)
+    009C - 7000FFC8 - j 0x0064
+    00A0 - 34A00000 - addi t0, zero, 0
+    00A4 - 3CA00028 - lw t0, 40(zero)
+    00A8 - 34C00001 - addi t1, zero, 1
+    00AC - 10A53000 - add t0, t0, t1
+    00B0 - 44A00028 - sw t0, 40(zero)
+    00B4 - 7000FF9C - j 0x0050
+    00B8 - 34A00000 - addi t0, zero, 0
+    00BC - 3CA0002C - lw t0, 44(zero)
+    00C0 - 34C00100 - addi t1, zero, 256
+    00C4 - 30A53000 - rem t0, t0, t1
+    00C8 - 54A00001 - out t0, 1
+    00CC - 34A0000A - addi t0, zero, 10
+    00D0 - 54A00001 - out t0, 1
+    00D4 - 00000000 - halt
+    00D8 - 51200000 - in s1, 0
+    00DC - 45200034 - sw s1, 52(zero)
+    00E0 - 3E400024 - lw s2, 36(zero)
+    00E4 - 36600000 - addi s3, zero, 0
+    00E8 - 5E530040 - bne s2, s3, 0x0128
+    00EC - 3E400034 - lw s2, 52(zero)
+    00F0 - 36600000 - addi s3, zero, 0
+    00F4 - 5E530010 - bne s2, s3, 0x0104
+    00F8 - 35200001 - addi s1, zero, 1
+    00FC - 45200024 - sw s1, 36(zero)
+    0100 - 70000024 - j 0x0124
+    0104 - 3D200020 - lw s1, 32(zero)
+    0108 - 3640000A - addi s2, zero, 10
+    010C - 19299000 - mul s1, s1, s2
+    0110 - 3E400034 - lw s2, 52(zero)
+    0114 - 36600030 - addi s3, zero, 48
+    0118 - 16529800 - sub s2, s2, s3
+    011C - 11299000 - add s1, s1, s2
+    0120 - 45200020 - sw s1, 32(zero)
+    0124 - 70000004 - j 0x0128
+    0128 - 0C000000 - iret
+    .data
+    0000 - 61 62 63 64 65 66 67 68 69 6A 6B 6C 6D 6E 6F 70
+    0010 - 71 72 73 74 75 76 77 78 79 7A 00 00 00 00 00 00
+    0020 - 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+    0030 - 00 00 00 00 00 00 00 00
+journal_contains:
+    - FETCH
+    - RETIRE
+ticks: 9692
+instructions: 2498
+overruns: 0
+cache_enabled: true
+cache_hits: 804
+cache_misses: 110

@@ -99,10 +99,10 @@ func Encode(in Instruction, pc int) (uint32, error) {
 		}
 		w |= rs1<<21 | rs2<<16 | uint32(k)&0xFFFF
 	case fmtJ:
-		if !fits(k, 21) {
+		if !fits(k, 16) {
 			return 0, fmt.Errorf("%s: jump too far (%d)", in.Opcode, k)
 		}
-		w |= rd<<21 | uint32(k)&0x1FFFFF
+		w |= rd<<21 | uint32(k)&0xFFFF
 	}
 	return w, nil
 }
@@ -122,7 +122,7 @@ func Decode(w uint32, pc int) (Instruction, error) {
 	case fmtB:
 		in.Reg1, in.Reg2, in.Addr = a, b, pc+sext(w&0xFFFF, 16)
 	case fmtJ:
-		in.Reg, in.Addr = a, pc+sext(w&0x1FFFFF, 21)
+		in.Reg, in.Addr = a, pc+sext(w&0xFFFF, 16)
 	}
 	return in, nil
 }

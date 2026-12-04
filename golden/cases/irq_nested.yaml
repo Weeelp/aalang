@@ -37,7 +37,7 @@ listing: |
     0034 - 3CC00008 - lw t1, 8(zero)
     0038 - 2CC60000 - not t1, t1, zero
     003C - 6CC00008 - beqz t1, 0x0044
-    0040 - 701FFFF4 - j 0x0034
+    0040 - 7000FFF4 - j 0x0034
     0044 - 34A00000 - addi t0, zero, 0
     0048 - 34A00030 - addi t0, zero, 48
     004C - 3CC00004 - lw t1, 4(zero)
@@ -67,7 +67,7 @@ listing: |
     00AC - 36400001 - addi s2, zero, 1
     00B0 - 11299000 - add s1, s1, s2
     00B4 - 4520000C - sw s1, 12(zero)
-    00B8 - 701FFFE4 - j 0x009C
+    00B8 - 7000FFE4 - j 0x009C
     00BC - 35200000 - addi s1, zero, 0
     00C0 - 0C000000 - iret
     .data
