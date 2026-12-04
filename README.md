@@ -160,9 +160,9 @@ Instruction Memory
 | 0x04 : j irq_handler                          | interrupt vector
 | 0x08 : sp <- 8192                             | stack initialization
 |        main program                           |
+|        halt                                   |
 |        functions (defun)                      |
 |        interrupt handler, iret                |
-|        halt                                   |
 +-----------------------------------------------+
 
 Data Memory (8192 bytes)
@@ -474,7 +474,7 @@ LEAVE interrupt
 
 Интеграционные golden-тесты находятся в каталоге `golden/cases`. Для каждого сценария используется отдельный YAML-файл с исходной Lisp-программой, входными данными, ожидаемым выводом, машинным листингом и статистикой процессора. Многострочные поля (`source`, `output`, `listing`) записаны YAML-блоками `|` с настоящими переводами строк, поэтому эталон остаётся читаемым.
 
-Тест `golden/golden_test.go` заново выполняет всю цепочку `lexer -> parser -> codegen -> ISA -> processor`, а затем сравнивает фактический результат с эталоном. Для больших журналов в файле хранятся обязательные фрагменты, например `FETCH` и `RETIRE`; для `cache_benchmark` дополнительно проверяются `HIT`, `MISS`, `CACHE fill` и `WAIT mem`.
+Тест `golden/golden_test.go` заново выполняет всю цепочку `lexer -> parser -> codegen -> ISA -> processor`, а затем сравнивает фактический результат с эталоном. Для больших журналов в файле хранятся обязательные фрагменты, например `FETCH` и `RETIRE`; для `cache_benchmark` дополнительно проверяются `HIT`, `MISS`, `CACHE fill` и строка ожидания `WAIT             mem`.
 
 Запуск тестов:
 
