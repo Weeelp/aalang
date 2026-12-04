@@ -388,7 +388,7 @@ echo "hello" | go run ./cmd/pc config-stdin.json
 
 `Branch Condition` использует отдельную комбинационную branch-ALU.
 
-![pc](graph/img/dp.png)
+![pc](graph/img/bc.png)
 
 ### Control Unit и фазы выполнения
 
